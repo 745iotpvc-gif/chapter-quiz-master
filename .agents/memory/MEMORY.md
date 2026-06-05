@@ -1,0 +1,1 @@
+- [API server stale dist](api-server-stale-dist.md) — first deploy of new routes requires manual `pnpm run build` before the workflow restart picks them up

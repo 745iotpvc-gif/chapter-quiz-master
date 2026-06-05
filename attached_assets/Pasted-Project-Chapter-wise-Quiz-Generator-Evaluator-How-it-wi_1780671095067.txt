@@ -1,0 +1,153 @@
+Project: Chapter-wise Quiz Generator & Evaluator
+How it will work
+Teacher Side (Admin)
+
+After completing a chapter, you:
+
+Login to admin panel
+Create a chapter (e.g., "Python Basics")
+Add questions
+Add 4 options
+Mark the correct answer
+Save
+
+Example:
+
+Question: What is the output of print(2+3)?
+
+A. 23
+B. 5 ✅
+C. Error
+D. None
+Student Side
+
+Student:
+
+Selects a chapter
+Starts quiz
+Answers all questions
+Clicks Submit
+Result Page
+
+Display:
+
+Score: 8/10
+
+Question 1
+Your Answer: A ❌
+Correct Answer: B
+
+Question 2
+Your Answer: C ✅
+
+Question 3
+Your Answer: D ❌
+Correct Answer: A
+
+At the end:
+
+Total Marks
+Percentage
+Correct Answers
+Wrong Answers
+Review all questions
+Database Design
+Chapters Table
+id	chapter_name
+1	Python Basics
+2	Data Types
+Questions Table
+id	chapter_id	question
+1	1	What is Python?
+Options Table
+id	question_id	option_text	is_correct
+1	1	Language	1
+2	1	Browser	0
+Better Method (Easier)
+
+Instead of entering questions one by one, upload a JSON file.
+
+Example:
+
+{
+  "chapter": "Python Basics",
+  "questions": [
+    {
+      "question": "What is Python?",
+      "options": [
+        "Language",
+        "Browser",
+        "OS",
+        "Database"
+      ],
+      "answer": "Language"
+    },
+    {
+      "question": "Which symbol is used for comments?",
+      "options": [
+        "//",
+        "#",
+        "/*",
+        "@"
+      ],
+      "answer": "#"
+    }
+  ]
+}
+
+Upload once and the quiz is ready.
+
+Recommended Tech Stack
+Simple Version
+HTML
+CSS
+JavaScript
+JSON files
+
+No database needed.
+
+Professional Version
+Frontend: HTML + Bootstrap
+Backend: Python Flask
+Database: SQLite
+
+This allows:
+
+Multiple chapters
+Student score history
+Login system
+Leaderboard
+Question management
+Extra Features You Can Add
+Random Questions
+
+Every attempt shows questions in a different order.
+
+random.shuffle(questions)
+Timer
+20 Questions
+Time: 15 Minutes
+Question Navigation
+Q1 Q2 Q3 Q4 ...
+Certificate
+
+Generate:
+
+Certificate of Completion
+Score: 90%
+Export Results
+
+Download:
+
+PDF
+Excel
+Ideal CBSE Teacher Workflow
+Finish Chapter 1.
+Upload 20 MCQs.
+Share quiz link with students.
+Students attempt quiz.
+Instant result appears.
+Students can review wrong answers and learn the correct ones.
+You can view class performance statistics.
+
+This project is simple enough to build in a few weeks and useful enough to be used daily in school.
