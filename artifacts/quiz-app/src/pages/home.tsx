@@ -1,18 +1,23 @@
 import { Link } from "wouter";
-import { BookOpen, Edit3, ArrowRight } from "lucide-react";
+import { BookOpen, Edit3, ArrowRight, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export default function Home() {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <header className="border-b border-border bg-card">
-        <div className="max-w-6xl mx-auto px-6 h-16 flex items-center">
+        <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded bg-primary text-primary-foreground flex items-center justify-center font-bold">
               Q
             </div>
             <span className="font-bold text-xl font-serif">QuizGen</span>
           </div>
+          <Link href="/about">
+            <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">
+              <Info className="w-4 h-4 mr-2" /> About
+            </Button>
+          </Link>
         </div>
       </header>
 
