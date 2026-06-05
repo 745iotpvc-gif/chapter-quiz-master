@@ -1,7 +1,8 @@
 import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { BookOpen, BarChart3, List, Home, Users } from "lucide-react";
+import { BookOpen, BarChart3, Home, Users, LogOut } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { logout } from "@/lib/auth";
 
 interface AdminLayoutProps {
   children: ReactNode;
@@ -48,7 +49,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
           })}
         </nav>
 
-        <div className="p-4 border-t border-border mt-auto">
+        <div className="p-4 border-t border-border mt-auto space-y-1">
           <Link 
             href="/"
             className="flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
@@ -56,6 +57,14 @@ export function AdminLayout({ children }: AdminLayoutProps) {
             <Home className="w-4 h-4" />
             Back to Home
           </Link>
+          <button
+            onClick={() => { logout(); window.location.href = "/admin/login"; }}
+            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
+            data-testid="button-logout"
+          >
+            <LogOut className="w-4 h-4" />
+            Sign Out
+          </button>
         </div>
       </aside>
 

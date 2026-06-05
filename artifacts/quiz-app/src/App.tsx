@@ -5,6 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import About from "@/pages/about";
+import AdminLogin from "@/pages/admin/login";
 import AdminDashboard from "@/pages/admin/dashboard";
 import AdminChapters from "@/pages/admin/chapters/index";
 import NewChapter from "@/pages/admin/chapters/new";
@@ -14,6 +15,7 @@ import AdminAttempts from "@/pages/admin/attempts";
 import QuizHome from "@/pages/quiz/index";
 import TakeQuiz from "@/pages/quiz/take";
 import QuizResult from "@/pages/quiz/result";
+import { AdminGuard } from "@/components/admin-guard";
 
 const queryClient = new QueryClient();
 
@@ -23,13 +25,28 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/about" component={About} />
 
-      {/* Admin routes */}
-      <Route path="/admin" component={AdminDashboard} />
-      <Route path="/admin/chapters" component={AdminChapters} />
-      <Route path="/admin/chapters/new" component={NewChapter} />
-      <Route path="/admin/chapters/:id/import" component={ImportQuestions} />
-      <Route path="/admin/chapters/:id" component={ChapterDetail} />
-      <Route path="/admin/attempts" component={AdminAttempts} />
+      {/* Admin login (public) */}
+      <Route path="/admin/login" component={AdminLogin} />
+
+      {/* Admin routes (protected) */}
+      <Route path="/admin">
+        <AdminGuard><AdminDashboard /></AdminGuard>
+      </Route>
+      <Route path="/admin/chapters">
+        <AdminGuard><AdminChapters /></AdminGuard>
+      </Route>
+      <Route path="/admin/chapters/new">
+        <AdminGuard><NewChapter /></AdminGuard>
+      </Route>
+      <Route path="/admin/chapters/:id/import">
+        <AdminGuard><ImportQuestions /></AdminGuard>
+      </Route>
+      <Route path="/admin/chapters/:id">
+        <AdminGuard><ChapterDetail /></AdminGuard>
+      </Route>
+      <Route path="/admin/attempts">
+        <AdminGuard><AdminAttempts /></AdminGuard>
+      </Route>
 
       {/* Student quiz routes */}
       <Route path="/quiz" component={QuizHome} />
