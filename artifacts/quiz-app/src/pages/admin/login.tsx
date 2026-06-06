@@ -15,19 +15,18 @@ export default function AdminLogin() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
     setLoading(true);
-    setTimeout(() => {
-      const ok = login(username, password);
-      if (ok) {
-        setLocation("/admin");
-      } else {
-        setError("Invalid username or password.");
-      }
+    try {
+      await login(username, password);
+      setLocation("/admin");
+    } catch (err: any) {
+      setError(err.message ?? "Login failed");
+    } finally {
       setLoading(false);
-    }, 400);
+    }
   }
 
   return (

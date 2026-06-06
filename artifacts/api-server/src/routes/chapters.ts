@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq, sql } from "drizzle-orm";
+import { eq, sql, and, or, isNull } from "drizzle-orm";
 import { db, chaptersTable, questionsTable, optionsTable } from "@workspace/db";
 import {
   CreateChapterBody,
@@ -10,11 +10,32 @@ import {
   ImportQuestionsParams,
   ImportQuestionsBody,
 } from "@workspace/api-zod";
+import { requireAuth } from "./auth";
 
 const router: IRouter = Router();
 
-router.get("/chapters", async (_req, res): Promise<void> => {
-  const chapters = await db.select().from(chaptersTable).orderBy(chaptersTable.createdAt);
+function chaptersForTeacher(teacherId: number, isAdmin: boolean) {
+  if (isAdmin) return undefined;
+  return eq(chaptersTable.teacherId, teacherId);
+}
+
+router.get("/chapters", async (req, res): Promise<void> => {
+  const auth = (req.headers["authorization"] as string | undefined);
+  const token = auth?.startsWith("Bearer ") ? auth.slice(7) : undefined;
+  const { getSession } = await import("./auth");
+  const session = getSession(token);
+
+  let chapters;
+  if (session?.isAdmin) {
+    chapters = await db.select().from(chaptersTable).orderBy(chaptersTable.createdAt);
+  } else if (session) {
+    chapters = await db.select().from(chaptersTable)
+      .where(eq(chaptersTable.teacherId, session.id))
+      .orderBy(chaptersTable.createdAt);
+  } else {
+    // Public: show all (for student quiz picker)
+    chapters = await db.select().from(chaptersTable).orderBy(chaptersTable.createdAt);
+  }
 
   const counts = await db
     .select({ chapterId: questionsTable.chapterId, count: sql<number>`count(*)::int` })
@@ -23,18 +44,16 @@ router.get("/chapters", async (_req, res): Promise<void> => {
 
   const countMap = new Map(counts.map((c) => [c.chapterId, c.count]));
 
-  const result = chapters.map((ch) => ({
+  res.json(chapters.map((ch) => ({
     id: ch.id,
     name: ch.name,
     description: ch.description,
     questionCount: countMap.get(ch.id) ?? 0,
     createdAt: ch.createdAt.toISOString(),
-  }));
-
-  res.json(result);
+  })));
 });
 
-router.post("/chapters", async (req, res): Promise<void> => {
+router.post("/chapters", requireAuth, async (req: any, res): Promise<void> => {
   const parsed = CreateChapterBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
@@ -43,7 +62,7 @@ router.post("/chapters", async (req, res): Promise<void> => {
 
   const [chapter] = await db
     .insert(chaptersTable)
-    .values({ name: parsed.data.name, description: parsed.data.description ?? null })
+    .values({ name: parsed.data.name, description: parsed.data.description ?? null, teacherId: req.teacher.id })
     .returning();
 
   res.status(201).json({
@@ -98,7 +117,7 @@ router.get("/chapters/:id", async (req, res): Promise<void> => {
   });
 });
 
-router.patch("/chapters/:id", async (req, res): Promise<void> => {
+router.patch("/chapters/:id", requireAuth, async (req: any, res): Promise<void> => {
   const params = UpdateChapterParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
@@ -111,15 +130,15 @@ router.patch("/chapters/:id", async (req, res): Promise<void> => {
     return;
   }
 
+  const where = req.teacher.isAdmin
+    ? eq(chaptersTable.id, params.data.id)
+    : and(eq(chaptersTable.id, params.data.id), eq(chaptersTable.teacherId, req.teacher.id));
+
   const updateData: Record<string, unknown> = {};
   if (parsed.data.name !== undefined) updateData.name = parsed.data.name;
   if (parsed.data.description !== undefined) updateData.description = parsed.data.description;
 
-  const [chapter] = await db
-    .update(chaptersTable)
-    .set(updateData)
-    .where(eq(chaptersTable.id, params.data.id))
-    .returning();
+  const [chapter] = await db.update(chaptersTable).set(updateData).where(where).returning();
 
   if (!chapter) {
     res.status(404).json({ error: "Chapter not found" });
@@ -140,14 +159,18 @@ router.patch("/chapters/:id", async (req, res): Promise<void> => {
   });
 });
 
-router.delete("/chapters/:id", async (req, res): Promise<void> => {
+router.delete("/chapters/:id", requireAuth, async (req: any, res): Promise<void> => {
   const params = DeleteChapterParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
     return;
   }
 
-  const [chapter] = await db.delete(chaptersTable).where(eq(chaptersTable.id, params.data.id)).returning();
+  const where = req.teacher.isAdmin
+    ? eq(chaptersTable.id, params.data.id)
+    : and(eq(chaptersTable.id, params.data.id), eq(chaptersTable.teacherId, req.teacher.id));
+
+  const [chapter] = await db.delete(chaptersTable).where(where).returning();
   if (!chapter) {
     res.status(404).json({ error: "Chapter not found" });
     return;
@@ -156,14 +179,18 @@ router.delete("/chapters/:id", async (req, res): Promise<void> => {
   res.sendStatus(204);
 });
 
-router.post("/chapters/:id/import", async (req, res): Promise<void> => {
+router.post("/chapters/:id/import", requireAuth, async (req: any, res): Promise<void> => {
   const params = ImportQuestionsParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
     return;
   }
 
-  const [chapter] = await db.select().from(chaptersTable).where(eq(chaptersTable.id, params.data.id));
+  const where = req.teacher.isAdmin
+    ? eq(chaptersTable.id, params.data.id)
+    : and(eq(chaptersTable.id, params.data.id), eq(chaptersTable.teacherId, req.teacher.id));
+
+  const [chapter] = await db.select().from(chaptersTable).where(where);
   if (!chapter) {
     res.status(404).json({ error: "Chapter not found" });
     return;

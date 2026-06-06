@@ -12,6 +12,7 @@ import NewChapter from "@/pages/admin/chapters/new";
 import ImportQuestions from "@/pages/admin/chapters/import";
 import ChapterDetail from "@/pages/admin/chapters/detail";
 import AdminAttempts from "@/pages/admin/attempts";
+import AdminTeachers from "@/pages/admin/teachers";
 import QuizHome from "@/pages/quiz/index";
 import TakeQuiz from "@/pages/quiz/take";
 import QuizResult from "@/pages/quiz/result";
@@ -46,6 +47,9 @@ function Router() {
       </Route>
       <Route path="/admin/attempts">
         <AdminGuard><AdminAttempts /></AdminGuard>
+      </Route>
+      <Route path="/admin/teachers">
+        <AdminGuard><AdminTeachers /></AdminGuard>
       </Route>
 
       {/* Student quiz routes */}
