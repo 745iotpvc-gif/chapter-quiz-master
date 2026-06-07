@@ -1,6 +1,8 @@
 const TOKEN_KEY = "quizgen_token";
 const TEACHER_KEY = "quizgen_teacher";
 
+const API_BASE = import.meta.env.VITE_API_URL ?? "";
+
 export interface TeacherInfo {
   id: number;
   username: string;
@@ -8,7 +10,7 @@ export interface TeacherInfo {
 }
 
 export async function login(username: string, password: string): Promise<void> {
-  const res = await fetch("/api/auth/login", {
+  const res = await fetch(`${API_BASE}/api/auth/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ username, password }),
@@ -25,7 +27,7 @@ export async function login(username: string, password: string): Promise<void> {
 export async function logout(): Promise<void> {
   const token = getToken();
   if (token) {
-    await fetch("/api/auth/logout", {
+    await fetch(`${API_BASE}/api/auth/logout`, {
       method: "POST",
       headers: { Authorization: `Bearer ${token}` },
     }).catch(() => {});
